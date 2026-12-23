@@ -1,0 +1,19 @@
+{% extends "cats/base.html" %}
+{% block main %}
+<section class="hero">
+  <div class="trio" aria-hidden="true">{% for cat in trio %}<div>{{ cat }}</div>{% endfor %}</div>
+  <div class="pitch">
+    {% if redheads_only %}
+      <h1>Gingers seeking gingers</h1>
+      <p>Red tabbies, solid reds, red and whites and strawberry blonds. Everyone else is hidden until you flip the switch back.</p>
+    {% else %}
+      <h1>Big cats looking for big love</h1>
+      <p>Dating for Maine Coons. Set up a profile, like a few ruffs, and chat when somebody likes yours. Prefer redheads? Flip the switch up top.</p>
+    {% endif %}
+    <div class="row">
+      <a class="btn" href="{% url 'signup' %}">Sign up your cat</a>
+      {% if allow_demo %}<form method="post" action="{% url 'demo_login' %}">{% csrf_token %}<button class="btn quiet">Look around as Biscuit</button></form>{% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

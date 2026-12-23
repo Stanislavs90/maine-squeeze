@@ -1,0 +1,26 @@
+{% extends "cats/base.html" %}
+{% block title %}Your cat | Maine Squeeze{% endblock %}
+{% block main %}
+<form class="editor" method="post" enctype="multipart/form-data" data-editor data-portrait-url="{% url 'portrait' %}">
+  {% csrf_token %}
+  <div class="preview" data-preview>{% if form.instance.photo and not form.errors %}<img class="portrait" src="{{ form.instance.photo.url }}" alt="Your cat's photo">{% else %}{{ preview }}{% endif %}</div>
+  <div class="fields">
+    <h1>{% if is_new %}Introduce your cat{% else %}Your cat's profile{% endif %}</h1>
+    {{ form.non_field_errors }}
+    {% include "cats/_field.html" with field=form.name %}
+    {% include "cats/_radios.html" with field=form.sex %}
+    <div class="two">
+      {% include "cats/_field.html" with field=form.age %}
+      {% include "cats/_field.html" with field=form.weight %}
+    </div>
+    {% include "cats/_field.html" with field=form.town %}
+    {% include "cats/_radios.html" with field=form.coat %}
+    {% include "cats/_radios.html" with field=form.eyes %}
+    {% include "cats/_radios.html" with field=form.outfit %}
+    {% include "cats/_field.html" with field=form.photo %}
+    {% include "cats/_field.html" with field=form.goal %}
+    {% include "cats/_field.html" with field=form.bio %}
+    <button class="btn">Save profile</button>
+  </div>
+</form>
+{% endblock %}

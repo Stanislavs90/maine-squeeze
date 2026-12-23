@@ -1,0 +1,13 @@
+{% extends "cats/base.html" %}
+{% block title %}Sign up | Maine Squeeze{% endblock %}
+{% block main %}
+<form class="narrow" method="post">
+  {% csrf_token %}
+  <h1>Sign up</h1>
+  <p>This account is for the human. Your cat's profile comes next.</p>
+  {{ form.non_field_errors }}
+  {% for field in form.visible_fields %}{% include "cats/_field.html" %}{% endfor %}
+  <button class="btn">Continue</button>
+  <p>Already have an account? <a href="{% url 'login' %}">Log in</a></p>
+</form>
+{% endblock %}

@@ -1,0 +1,5 @@
+<fieldset class="field chips{% if field.errors %} bad{% endif %}">
+  <legend>{{ field.label }}</legend>
+  <div>{% for radio in field %}<label data-value="{{ radio.data.value }}">{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>{% endfor %}</div>
+  {{ field.errors }}
+</fieldset>

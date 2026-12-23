@@ -1,0 +1,20 @@
+{% extends "cats/base.html" %}
+{% block title %}{{ other.name }} | Maine Squeeze{% endblock %}
+{% block main %}
+<section class="chat">
+  <header>
+    <span class="face">{% include "cats/_picture.html" with cat=other %}</span>
+    <div class="who"><h1>{{ other.name }}</h1><span>{{ other.town }}{% if other.is_demo %}. Demo cat, replies are canned.{% endif %}</span></div>
+    <form method="post" action="{% url 'unmatch' match.pk %}" data-confirm="Unmatch {{ other.name }}? This deletes the conversation.">{% csrf_token %}<button class="link">Unmatch</button></form>
+  </header>
+  <ol class="thread" data-thread data-url="{% url 'messages_since' match.pk %}" aria-live="polite" tabindex="0" aria-label="Conversation with {{ other.name }}">
+    {% for m in thread %}<li data-id="{{ m.pk }}"{% if m.sender_id == me.pk %} class="mine"{% endif %}><span class="sr">{% if m.sender_id == me.pk %}You{% else %}{{ other.name }}{% endif %}: </span>{{ m.body }}</li>{% endfor %}
+  </ol>
+  <form class="compose" method="post" data-compose>
+    {% csrf_token %}
+    <label class="sr" for="body">Message</label>
+    <input id="body" name="body" maxlength="500" autocomplete="off" required placeholder="Message {{ other.name }}">
+    <button class="btn">Send</button>
+  </form>
+</section>
+{% endblock %}

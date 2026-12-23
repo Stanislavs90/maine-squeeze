@@ -1,0 +1,18 @@
+{% extends "cats/base.html" %}
+{% block title %}Matches | Maine Squeeze{% endblock %}
+{% block main %}
+<div class="bar"><h1>Matches</h1></div>
+{% if items %}
+<ul class="matches">
+  {% for item in items %}
+  <li><a href="{% url 'chat' item.match.pk %}"{% if item.unread %} class="new"{% endif %}>
+    <span class="face">{% include "cats/_picture.html" with cat=item.cat %}</span>
+    <span class="who"><b>{{ item.cat.name }}</b><span>{{ item.match.last_body|default:"No messages yet. Say hello."|truncatechars:80 }}</span></span>
+    {% if item.unread %}<span class="count">New</span>{% endif %}
+  </a></li>
+  {% endfor %}
+</ul>
+{% else %}
+<div class="empty"><h2>No matches yet</h2><p>When you like a cat who likes you back, they show up here.</p><a class="btn" href="{% url 'discover' %}">Meet some cats</a></div>
+{% endif %}
+{% endblock %}

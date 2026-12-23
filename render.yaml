@@ -1,0 +1,25 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: maine-squeeze
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput
+    startCommand: python manage.py migrate --noinput && python manage.py seed_cats && gunicorn config.wsgi
+    envVars:
+      - key: DJANGO_DEBUG
+        value: "0"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_ALLOWED_HOSTS
+        value: mainesqueeze.stanislavlabs.com
+      - key: WEB_CONCURRENCY
+        value: "2"
+    # The free plan wipes accounts, chats and photos on every restart. To keep them,
+    # change plan to 0.5c-512mb, then uncomment the disk and add the DATA_DIR variable above:
+    #   - key: DATA_DIR
+    #     value: /var/data
+    # disk:
+    #   name: data
+    #   mountPath: /var/data
+    #   sizeGB: 1

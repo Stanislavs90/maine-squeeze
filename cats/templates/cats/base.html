@@ -1,0 +1,37 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Maine Squeeze{% endblock %}</title>
+  <meta name="description" content="Dating for Maine Coons.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M5 2l8 7h6l8-7 1 17c0 7-6 11-12 11S4 26 4 19z' fill='%23C2410C'/></svg>">
+  <link rel="stylesheet" href="{% static 'cats/style.css' %}">
+  <script src="{% static 'cats/app.js' %}" defer></script>
+</head>
+<body{% if redheads_only %} class="red"{% endif %}>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <a class="logo" href="{% url 'home' %}">Maine Squeeze</a>
+    <form class="switch-form" method="post" action="{% url 'toggle_redheads' %}">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <button class="switch" role="switch" aria-checked="{{ redheads_only|yesno:'true,false' }}"><i></i>Redheads only</button>
+    </form>
+    <nav aria-label="Main">
+      {% if user.is_authenticated %}
+        {% if me %}
+          <a href="{% url 'discover' %}">Discover</a>
+          <a href="{% url 'matches' %}">Matches{% if unread %} <b class="count" aria-label="{{ unread }} unread">{{ unread }}</b>{% endif %}</a>
+          <a href="{% url 'edit_cat' %}">Profile</a>
+        {% endif %}
+        <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="link">Log out</button></form>
+      {% else %}
+        <a href="{% url 'login' %}">Log in</a>
+      {% endif %}
+    </nav>
+  </header>
+  {% if messages %}<div class="notes" role="status">{% for message in messages %}<p>{{ message }}</p>{% endfor %}</div>{% endif %}
+  <main id="main">{% block main %}{% endblock %}</main>
+</body>
+</html>

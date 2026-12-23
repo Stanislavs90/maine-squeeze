@@ -1,0 +1,53 @@
+{% extends "cats/base.html" %}
+{% block title %}Discover | Maine Squeeze{% endblock %}
+{% block main %}
+<div class="bar">
+  <h1>{% if redheads_only %}Redheads near you{% else %}Cats near you{% endif %}</h1>
+  <form class="filters" method="get" data-autosubmit>
+    <label>Show <select name="sex"><option value="">Everyone</option>{% for value, label in sexes %}<option value="{{ value }}"{% if value == sex %} selected{% endif %}>{{ label }}s</option>{% endfor %}</select></label>
+    <label>Looking for <select name="goal"><option value="">Anything</option>{% for value, label in goals %}<option value="{{ value }}"{% if value == goal %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+    <button class="btn quiet small">Apply</button>
+  </form>
+</div>
+
+<div class="deck" data-deck>
+  {% for cat in deck %}
+  <article class="card" data-card aria-label="{{ cat.name }}">
+    <div class="pic">{% include "cats/_picture.html" %}<span class="stamp yes">Purr</span><span class="stamp no">Hiss</span></div>
+    <div class="info">
+      <h2>{{ cat.name }}</h2>
+      <p class="where">{{ cat.town }}</p>
+      <dl>
+        <div><dt>Age</dt><dd>{{ cat.age_label }}</dd></div>
+        <div><dt>Weight</dt><dd>{{ cat.weight }} lb</dd></div>
+        <div><dt>Sex</dt><dd>{{ cat.get_sex_display }}</dd></div>
+        <div><dt>Coat</dt><dd>{{ cat.get_coat_display }}</dd></div>
+      </dl>
+      {% if cat.bio %}<p class="bio">{{ cat.bio }}</p>{% endif %}
+      <p class="goal">Looking for: {{ cat.get_goal_display|lower }}</p>
+      <form class="choose" method="post" action="{% url 'swipe' cat.pk %}">
+        {% csrf_token %}
+        <button class="btn quiet" name="liked" value="0" aria-label="Pass on {{ cat.name }}">Hiss</button>
+        <button class="btn" name="liked" value="1" aria-label="Like {{ cat.name }}">Purr</button>
+      </form>
+    </div>
+  </article>
+  {% endfor %}
+  <div class="empty" data-empty{% if deck %} hidden{% endif %}>
+    <h2>That's everyone for now</h2>
+    <p>{% if redheads_only %}You've seen every redhead that fits. Switch off Redheads only to meet the rest.{% else %}Clear your filters, or check back when more cats have signed up.{% endif %}</p>
+    <a class="btn" href="{% url 'discover' %}">Clear filters</a>
+  </div>
+</div>
+<div class="under">
+  <form method="post" action="{% url 'undo' %}" data-undo{% if not can_undo %} hidden{% endif %}>{% csrf_token %}<button class="link">Undo last swipe</button></form>
+  <p class="keys">Drag the card, or use the left and right arrow keys.</p>
+</div>
+
+<dialog class="match" data-match aria-labelledby="match-title">
+  <div class="pair"><div>{% include "cats/_picture.html" with cat=me %}</div><div data-match-pic></div></div>
+  <h2 id="match-title">It's a squeeze!</h2>
+  <p>You and <b data-match-name></b> like each other.</p>
+  <div class="row"><button class="btn quiet" data-match-close>Keep looking</button><a class="btn" data-match-link href="#">Say hello</a></div>
+</dialog>
+{% endblock %}
